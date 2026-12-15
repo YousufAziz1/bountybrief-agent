@@ -87,11 +87,11 @@ Try the scam detector: `python -m bountybrief examples/scammy-bounty.md --no-age
 
 Developed and tested in a sandbox VM with only the echo provider: the
 deterministic brief, tools, sessions, doctor, and provider setup are
-verified end-to-end (see `output/`). A real model run was done on
-2026-12-15 with a free Groq key (`openai/gpt-oss-120b`: 8,409 input /
-2,077 output tokens, 2 LLM calls), but OpenMinion's entry task-context
-check rejected every tool call (`tool_calls: 0`, "could not safely
-update the task conditions") across two models and several prompt
-shapes — documented with repro in BUILDING_BLOCKS.md. The demo video
-shows the deterministic brief plus that model turn honestly. No paid
-API, server, or capital is used anywhere.
+verified end-to-end (see `output/`). A real model-backed run was done
+on 2026-12-15 with a free Groq key (`openai/gpt-oss-120b`): the agent
+called its tool (`tool_calls: 1`, 11,439 input / 2,397 output tokens,
+6 LLM calls) and wrote the full brief — transcript in
+`output/model-run-groq.md`. Earlier attempts hit OpenMinion's entry
+task-context check (`tool_calls: 0`); that rough edge is documented
+with repro in BUILDING_BLOCKS.md. No paid API, server, or capital is
+used anywhere.

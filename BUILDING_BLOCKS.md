@@ -54,7 +54,11 @@ All commands below were actually run; outputs saved under `output/`.
   documented opt-out or simpler mode for one-shot SDK agents, and the
   error does not say which field failed. Suggestion: a
   `task_context="off"`/simple mode for SDK agents, or field-level
-  validation errors + one automatic repair retry.
+  validation errors + one automatic repair retry. Update: a later run
+  with the same setup succeeded (`tool_calls: 1`, full brief written,
+  see output/model-run-groq.md), so the check is flaky rather than a
+  hard block — success seems to depend on the model emitting a valid
+  task_update on that particular turn, with no retry guidance.
 - Sandbox VM had no Ollama and ~0.6 MB/s download
   bandwidth (1.68 GB Ollama tarball ≈ 47 min) and no API keys by design.
   Provider config for Ollama/Groq/Cerebras/Cortensor Portal is prepared and

@@ -66,6 +66,7 @@ def run_agent(listing_text: str, source: str, config_path: str | None,
     agent = Agent(
         instructions=INSTRUCTIONS,
         tools=[analyze_listing, read_listing, extract_facts, score_listing],
+        forced_tools=["analyze_listing"],
         config_path=config_path,
         session_id=session_id,
         name="bountybrief",

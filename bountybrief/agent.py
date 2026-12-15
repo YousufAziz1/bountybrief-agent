@@ -58,10 +58,10 @@ def run_agent(listing_text: str, source: str, config_path: str | None,
     from openminion import Agent
 
     prompt = (
-        f"Task: brief the hackathon listing saved at path \"{source}\". "
-        f"Step 1: call the analyze_listing tool with path \"{source}\". "
-        f"Step 2: from its JSON result, write the brief sections from your "
-        f"instructions. Do not ask for the listing text; the tool reads it."
+        f"Please brief the hackathon listing in the file {source} for me. "
+        f"Use the analyze_listing tool on that file first, then write the "
+        f"brief with Prize, Deadline, Eligibility, Submission checklist, "
+        f"Red flags and Verdict sections, using only the tool result."
     )
     agent = Agent(
         instructions=INSTRUCTIONS,

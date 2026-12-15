@@ -88,5 +88,7 @@ Try the scam detector: `python -m bountybrief examples/scammy-bounty.md --no-age
 Developed and tested in a sandbox VM with only the echo provider: the
 deterministic brief, tools, sessions, doctor, and provider setup are
 verified end-to-end (see `output/`). A model-backed run needs Ollama or a
-free-tier key on the recording machine (Option B/C above) — the demo
+free-tier key on the recording machine (Option B/C above; the
+Pollinations anonymous tier was tried and fails on agent-size prompts,
+see BUILDING_BLOCKS.md) — the demo
 video shows that run. No paid API, server, or capital is used anywhere.

@@ -45,3 +45,17 @@ All commands below were actually run; outputs saved under `output/`.
   Provider config for Ollama/Groq/Cerebras/Cortensor Portal is prepared and
   documented in README; the demo recording runs Option B/C.
 - Cortensor Portal hosted model (no access key), MCP, A2A, channels, daemon.
+- Pollinations anonymous free tier (no account/key) was tried as a
+  zero-cost model path on 2026-12-15 via a custom OpenAI-compatible
+  base_url (`https://text.pollinations.ai/openai`, model `openai-fast`).
+  Tiny prompts succeed, but agent-size requests fail upstream: HTTP 413
+  over its 16,000-char cap (an OpenMinion decide turn is ~23 KB with
+  tool catalog), and HTTP 400 `Invalid model or alias:
+  "openai/gpt-6-luna:classic"` for system messages, native tool
+  definitions, and even ~900-char user prompts. A local shim that
+  stripped tools, folded system text into the user message, truncated
+  to <9 KB and retried the 45s free limit still hit the same 400.
+  Conclusion: that free tier cannot currently carry an OpenMinion turn;
+  use Ollama or a free Groq/Cerebras key for the model-backed run.
+  Finding for OpenMinion: a documented way to shrink the decide-phase
+  prompt (tool catalog + state dump) would make small/free models viable.

@@ -83,6 +83,10 @@ python -m unittest discover -s tests -v
 Try the scam detector: `python -m bountybrief examples/scammy-bounty.md --no-agent`
 → **NO-GO** (entry fee, seed-phrase request, guaranteed returns).
 
+## Demo video
+
+https://youtu.be/ND9_CwSbT4g (72 seconds)
+
 ## Honest status
 
 Developed and tested in a sandbox VM with only the echo provider: the

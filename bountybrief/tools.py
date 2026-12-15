@@ -71,6 +71,22 @@ def _lines_with(text: str, hints: tuple[str, ...], limit: int = 12) -> list[str]
 
 
 @tool(min_scope="READ_ONLY", idempotent=True)
+def analyze_listing(path: str) -> str:
+    """Analyze a listing file by path: extract facts and score it in one
+    call. Returns JSON with facts, score, verdict and red flags. Prefer
+    this over passing the full listing text as a tool argument."""
+    loaded = json.loads(read_listing(path))
+    if "error" in loaded:
+        return json.dumps(loaded)
+    text = loaded["text"]
+    return json.dumps(
+        {"facts": json.loads(extract_facts(text)),
+         "score": json.loads(score_listing(text))},
+        indent=2,
+    )
+
+
+@tool(min_scope="READ_ONLY", idempotent=True)
 def extract_facts(listing_text: str) -> str:
     """Extract prizes, dates, deadlines, links, handles and requirements
     from listing text using deterministic patterns. Returns JSON."""

@@ -39,9 +39,9 @@ def main(argv: list[str] | None = None) -> int:
         out.append(agent_text)
         out.append(f"\n[run stats: {json.dumps(stats)}]")
         if stats.get("tool_calls", 0) == 0:
-            out.append("[note: 0 tool calls — this provider (echo) does not call "
-                       "tools or act as a model; configure Ollama or a free-tier "
-                       "provider for the model-backed run. See README.]")
+            out.append("[note: 0 tool calls this turn — with the echo provider "
+                       "that is expected (it is not a model); with a real "
+                       "provider, retry or check BUILDING_BLOCKS.md.]")
     rendered = "\n".join(out)
     print(rendered)
     if args.out:

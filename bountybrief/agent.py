@@ -16,15 +16,15 @@ from __future__ import annotations
 
 import json
 
-from .tools import extract_facts, read_listing, score_listing
+from .tools import analyze_listing, extract_facts, read_listing, score_listing
 
 INSTRUCTIONS = """You are BountyBrief, an assistant for a zero-budget hackathon builder.
-Given a listing, you MUST use your tools: call extract_facts and score_listing
-on the listing text before answering. Then write a brief with exactly these
-sections: Prize, Deadline, Eligibility, Submission checklist, Red flags,
-Verdict (GO / CAUTION / NO-GO) with one-line reason.
-Never invent a prize, date, or rule that is not in the tool output.
-Flag anything that costs money: entry fees, deposits, locked tokens,
+Your first action must be a tool call: call analyze_listing with the listing
+file path you are given. Do not answer before the tool result returns.
+Then write a brief with exactly these sections: Prize, Deadline, Eligibility,
+Submission checklist, Red flags, Verdict (GO / CAUTION / NO-GO) with one-line
+reason. Use only facts from the tool output; never invent a prize, date, or
+rule. Flag anything that costs money: entry fees, deposits, locked tokens,
 capital-at-risk requirements. Keep it under 350 words."""
 
 
@@ -57,17 +57,15 @@ def run_agent(listing_text: str, source: str, config_path: str | None,
     """One OpenMinion Agent turn. Returns (text, stats)."""
     from openminion import Agent
 
-    facts = extract_facts(listing_text)
-    scored = score_listing(listing_text)
     prompt = (
-        f"Brief this listing from {source}. First call extract_facts and "
-        f"score_listing on the listing text, then write the brief.\n\n"
-        f"Grounding facts (tool output, do not contradict):\n{facts}\n{scored}\n\n"
-        f"Listing text:\n{listing_text[:12000]}"
+        f"Task: brief the hackathon listing saved at path \"{source}\". "
+        f"Step 1: call the analyze_listing tool with path \"{source}\". "
+        f"Step 2: from its JSON result, write the brief sections from your "
+        f"instructions. Do not ask for the listing text; the tool reads it."
     )
     agent = Agent(
         instructions=INSTRUCTIONS,
-        tools=[read_listing, extract_facts, score_listing],
+        tools=[analyze_listing, read_listing, extract_facts, score_listing],
         config_path=config_path,
         session_id=session_id,
         name="bountybrief",

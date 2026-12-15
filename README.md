@@ -64,7 +64,7 @@ Groq and Cerebras offer free tiers; OpenMinion ships presets for both:
 
 ```bash
 export GROQ_API_KEY=...         # your own key, never commit it
-openminion setup --provider groq --model llama-3.3-70b-versatile --no-chat
+openminion setup --provider groq --model openai/gpt-oss-120b --no-chat
 # or: export CEREBRAS_API_KEY=... ; openminion setup --provider cerebras --no-chat
 # or Cortensor Portal if you have access:
 # export CORTENSOR_API_KEY=... ; openminion setup --provider cortensor-portal --no-chat

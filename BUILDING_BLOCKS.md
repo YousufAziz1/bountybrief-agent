@@ -40,7 +40,22 @@ All commands below were actually run; outputs saved under `output/`.
 
 ## Not tested (honest)
 
-- Model-backed turn: sandbox VM had no Ollama and ~0.6 MB/s download
+- Model-backed turn (tested 2026-12-15 on Windows, Groq free tier):
+  `openai/gpt-oss-120b` and `qwen/qwen3.8-27b` both run (thousands of
+  tokens, 2-3 LLM calls) but every turn ends with `tool_calls: 0` and
+  "I could not safely update the task conditions. Please restate the
+  current task and its required conditions." Reproduced across fresh
+  sessions, a path-only tool, `forced_tools=["analyze_listing"]`, and
+  natural-language prompts. Root cause from SDK source: entry turns
+  require the model to attach a complex `task_update` object (verbatim
+  user_quote, expected_revision, condition keys) to exactly one tool
+  call; these models do not emit it validly, so the whole turn is
+  rejected with a clarify message and no tool executes. There is no
+  documented opt-out or simpler mode for one-shot SDK agents, and the
+  error does not say which field failed. Suggestion: a
+  `task_context="off"`/simple mode for SDK agents, or field-level
+  validation errors + one automatic repair retry.
+- Sandbox VM had no Ollama and ~0.6 MB/s download
   bandwidth (1.68 GB Ollama tarball ≈ 47 min) and no API keys by design.
   Provider config for Ollama/Groq/Cerebras/Cortensor Portal is prepared and
   documented in README; the demo recording runs Option B/C.

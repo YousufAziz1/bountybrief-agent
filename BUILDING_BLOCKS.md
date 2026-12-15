@@ -1,0 +1,47 @@
+# Building Blocks Tested — BountyBrief (OpenMinion 0.1.27)
+
+Environment: Python 3.12.3, Linux VM, `pip install openminion` → 0.1.27.
+All commands below were actually run; outputs saved under `output/`.
+
+## Used and working
+
+- **Install / version**: clean venv install (~40 deps); `openminion --version` → `0.1.27`; import is fast (0.28s, lazy facade).
+- **Provider discovery**: `openminion setup --list-providers --json` — 20 presets incl. `ollama` (no credential), `groq`, `cerebras`, `cortensor-portal`, `cortensor-router`, with base URLs, credential env names, recommended models. Excellent for zero-budget planning.
+- **Config init (echo)**: `openminion config init --provider echo` with `OPENMINION_HOME` isolation → config + SQLite storage created; `openminion run "hello"` works credential-free.
+- **Python embed API**: `from openminion import Agent, tool`; `Agent(instructions=, tools=, config_path=, session_id=, name=)`, `agent.run(prompt, session_id=, timeout_seconds=)` → `AgentRunResult` with `.text`, `.stats` (tokens, llm_calls, tool_calls, duration_ms), `.session_id`, `.run_id`.
+- **Custom tools**: `@tool(min_scope="READ_ONLY", idempotent=True)` registers the tool and — importantly — leaves the function directly callable, so the same code powers unit tests and a deterministic fallback.
+- **Sessions / memory**: named sessions persist across runs; `openminion sessions list` shows turns/status; run metadata reports memory envelope health.
+- **Tool catalog**: `openminion tools list` → 106 built-in tools with JSON schemas (file, git, memory, web, exec, …).
+- **Diagnostics**: `openminion doctor` — clear OK/WARN lines with remediation text (config, storage, provider, security posture).
+- **Non-interactive setup**: `openminion setup --provider ollama --model llama3.1 --no-chat` writes a sane config and honestly prints "Connection not tested; no provider request was made."
+
+## Broke / rough edges (exact repro)
+
+1. **Echo provider never calls tools, and `forced_tools` is silently ignored.**
+   Repro: config init echo; `Agent(tools=[add_numbers], forced_tools=["add_numbers"]).run("What is 2+3?")`
+   → output is the echoed prompt, `stats.tool_calls == 0`, no warning.
+   Impact: a new builder cannot smoke-test their tool wiring without a real
+   model, and gets no signal that forced_tools did nothing.
+2. **Echo is invisible in provider discovery.** `setup --list-providers --json`
+   lists 20 providers but not `echo`, while `config init --provider` accepts
+   it. A first-time user following setup docs never learns the credential-free
+   path exists.
+3. **`AgentRunResult` repr is enormous.** Printing the result dumps ~8KB of
+   nested metadata (telemetry, coverage JSON strings, capture receipts).
+   First-run debugging is noisy; a compact repr + `.debug()` would help.
+4. **Metadata values are stringly-typed.** Counts/durations/coverage arrive as
+   strings containing JSON (`'llm_calls_count': '4'`, `'run_stats_json': '{...}'`)
+   while `.stats` is properly typed. Two sources of truth, one awkward.
+5. **Doctor WARNs on a fresh echo config** (identity bundle missing, untrusted
+   content boundary) with remediation aimed at operators, not hackathon
+   beginners; unclear which warnings matter for a local demo.
+6. **No `openminion run --json`** obvious path for scripting one-shot turns
+   (tools list is JSON, run output is plain text with `openminion:` prefix).
+
+## Not tested (honest)
+
+- Model-backed turn: sandbox VM had no Ollama and ~0.6 MB/s download
+  bandwidth (1.68 GB Ollama tarball ≈ 47 min) and no API keys by design.
+  Provider config for Ollama/Groq/Cerebras/Cortensor Portal is prepared and
+  documented in README; the demo recording runs Option B/C.
+- Cortensor Portal hosted model (no access key), MCP, A2A, channels, daemon.

@@ -1,0 +1,6 @@
+.venv/
+.om-home/
+.om-home2/
+__pycache__/
+*.pyc
+.env
